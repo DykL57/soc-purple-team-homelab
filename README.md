@@ -14,6 +14,12 @@ I connected local and cloud LLMs to this lab's Splunk through the Splunk MCP Ser
 
 → **[ai-soc-triage-lab](https://github.com/DykL57/ai-soc-triage-lab)**: five evals, a least-privilege AI identity, and what the AI got right and wrong.
 
+## ☁️ New: AWS Cloud Detection Lab
+
+ATT&CK-mapped CloudTrail detections in Splunk, built purple-team style: simulate, detect, tune against a real baseline, document the limitations.
+
+→ **[aws-cloud-detection-lab](https://github.com/DykL57/aws-cloud-detection-lab)**: five detections (DET-028–DET-032), a simulated-attacker investigation, and honest tuning notes.
+
 ## Quick Navigation
 
 - [Architecture](#architecture)
@@ -23,6 +29,7 @@ I connected local and cloud LLMs to this lab's Splunk through the Splunk MCP Ser
 - [Current Status / Known Limitations](#current-status--known-limitations)
 - [Roadmap](#roadmap)
 - [AI-Assisted SOC Triage ↗](https://github.com/DykL57/ai-soc-triage-lab)
+- [AWS Cloud Detection Lab ↗](https://github.com/DykL57/aws-cloud-detection-lab)
 
 ## Architecture
 
@@ -40,9 +47,9 @@ Alternative light presentation: [Network-Architecture-Diagram_12.png](screenshot
 - **VMnet7 — 10.0.60.0/24:** Honeypot / Deception
 - **VMnet9 — 10.0.90.0/24:** Isolated Malware Analysis
 
-The environment contains **25 active systems**: pfSense and 24 hosts/VMs. pfSense segments the routed lab zones; Splunk Enterprise remains the central SIEM; Elastic Security provides an additional endpoint-detection and analysis platform; ZEEK01 provides partial passive network monitoring; and Greenbone/OpenVAS, Zabbix, Velociraptor, MISP, TheHive, and Cortex extend the lab into vulnerability management, infrastructure monitoring, DFIR, threat intelligence, incident-response case management, and security analysis/enrichment. pfSense's WAN receives a private RFC1918 address from the upstream router, which provides Internet-facing NAT.
+The environment contains **26 active systems**: pfSense and 25 hosts/VMs. pfSense segments the routed lab zones; Splunk Enterprise remains the central SIEM; Elastic Security provides an additional endpoint-detection and analysis platform; ZEEK01 provides partial passive network monitoring; and Greenbone/OpenVAS, Zabbix, Velociraptor, MISP, TheHive, and Cortex extend the lab into vulnerability management, infrastructure monitoring, DFIR, threat intelligence, incident-response case management, and security analysis/enrichment. pfSense's WAN receives a private RFC1918 address from the upstream router, which provides Internet-facing NAT.
 
-> Diagram_12 is the current graphical architecture for the 25 active systems. Diagram_11 is preserved as the historical 23-system snapshot, and Diagram_10 and earlier diagrams remain preserved as earlier historical versions. The [ASCII architecture](docs/lab-architecture-ascii.md) provides the corresponding text reference.
+> Diagram_12 is the current graphical architecture for the 26 active systems. Diagram_11 is preserved as the historical 23-system snapshot, and Diagram_10 and earlier diagrams remain preserved as earlier historical versions. The [ASCII architecture](docs/lab-architecture-ascii.md) provides the corresponding text reference.
 
 > VMnet9 is intentionally isolated with no gateway, no pfSense connectivity, no Internet access, and no Splunk connectivity.
 
@@ -67,7 +74,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 
 ## Key Project Highlights
 
-- Documented 22 detections spanning authentication, lateral movement, reconnaissance, network activity, PowerShell execution, user discovery, command-and-control communication, sensitive SMB-share writes, PowerShell download activity, phishing-simulation infrastructure, tracked GoPhish link interaction, XSS-like HTTP requests, path traversal / LFI-like requests, DNS-query periodicity, Zeek-based beaconing analysis, cross-sensor correlation, behavioral Active Directory reconnaissance, and Elastic Defend suspicious encoded PowerShell coverage.
+- Documented 25 detections spanning authentication, lateral movement, reconnaissance, network activity, PowerShell execution, user discovery, command-and-control communication, sensitive SMB-share writes, PowerShell download activity, phishing-simulation infrastructure, tracked GoPhish link interaction, XSS-like HTTP requests, path traversal / LFI-like requests, DNS-query periodicity, Zeek-based beaconing analysis, cross-sensor correlation, behavioral Active Directory reconnaissance, Elastic Defend suspicious encoded PowerShell coverage, Kerberoasting (RC4 service tickets and SPN enumeration), and threat-intelligence hash matching via VirusTotal.
 - Identified 759 distinct destination ports touched in one minute during controlled vertical-scan validation.
 - Captured 2,651 failed SMB logons against a local Administrator account and documented the Windows RID 500 lockout limitation.
 - Investigated stale GeoLite2 results, confirmed the observed hits as false positives, and added VirusTotal enrichment to the existing search workflow.
@@ -77,6 +84,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 - Validated the Suricata EVE JSON pipeline from pfSense through syslog-ng over TCP/5515 to Splunk, including field extraction, a controlled HTTP marker, and a controlled SID 2017061 alert test.
 - Expanded the active lab from 19 to 23 systems with dedicated vulnerability-management, infrastructure-monitoring, DFIR/endpoint-investigation, and threat-intelligence capabilities while keeping unverified integrations explicitly out of scope.
 - Expanded the active lab from 23 to 25 systems with separate TheHive and Cortex deployments, validated web access, a successful Cortex `TestAnalyzer_1_0` execution, and validated high-level TheHive-to-Cortex integration.
+- Migrated the lab to a distributed Splunk architecture by adding a dedicated indexer (IDX01) as a search peer, with SPLUNK01 as the search head, deployment server, and license manager; all current index data lands on IDX01.
 - Identified a Sysmon `NetworkConnect` include-rule visibility gap and a pfSense prefix-dependent parsing failure, corrected both, and repeated the activity to validate final telemetry rather than treating missing events as missing activity.
 - Preserved root-cause findings for CIM mapping, Windows log placement, DHCP configuration, timestamps, and WAN stability in [Lab Engineering Notes](docs/lab-engineering-notes.md).
 
@@ -116,7 +124,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 | Network / zone | Subnet / gateway | pfSense connection | Connected systems | Purpose |
 |---|---|---|---|---|
 | VMnet0 | WAN / upstream | pfSense WAN | pfSense | Upstream connectivity |
-| VMnet3 | `10.0.20.0/24` | pfSense | Rocky Linux 64-bit (Splunk), linux-srv01, DC01, MAIL-SRV01, ZEEK01 (`ens33`), ELASTIC-SRV01, GREENBONE01, ZABBIX01, VELOCIRAPTOR01, MISP01, THEHIVE01, CORTEX01 | Servers, infrastructure, mail, SIEM, endpoint security, vulnerability management, monitoring, DFIR, threat intelligence, incident response, security enrichment, and ZEEK01 management |
+| VMnet3 | `10.0.20.0/24` | pfSense | Rocky Linux 64-bit (Splunk), IDX01, linux-srv01, DC01, MAIL-SRV01, ZEEK01 (`ens33`), ELASTIC-SRV01, GREENBONE01, ZABBIX01, VELOCIRAPTOR01, MISP01, THEHIVE01, CORTEX01 | Servers, infrastructure, mail, SIEM, endpoint security, vulnerability management, monitoring, DFIR, threat intelligence, incident response, security enrichment, and ZEEK01 management |
 | VMnet4 | `10.0.30.0/24` | pfSense | WIN-CL01, WIN-CL02 | Windows client network |
 | VMnet6 | `10.0.50.0/24`; gateway `10.0.50.1` | pfSense OPT2 | KALI-OPS01, WEB-APP01, FILE-SRV01, WIN-REDTEAM01, WIN-EDR01, C2-SLIVER01, PHISH-GOPHISH; ZEEK01 `ens34` observes passively with no IP | RED_NET, simulation infrastructure, endpoint detection testing, security testing, and partial passive monitoring |
 | VMnet7 | `10.0.60.0/24`; gateway `10.0.60.1` | pfSense DECEPTION | LINUX-HONEYPOT01 | DECEPTION zone for isolated honeypot services |
@@ -127,7 +135,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 | # | Machine / VM | Operating System | Primary Role | VMware Network | Network / Subnet | Known IP | Zone / Purpose | Status |
 |---|---|---|---|---|---|---|---|---|
 | 1 | pfSense | pfSense / FreeBSD | Firewall, router, segmentation, DHCP, Suricata | VMnet0, VMnet3, VMnet4, VMnet6, VMnet7 | WAN + `10.0.20.0/24` + `10.0.30.0/24` + `10.0.50.0/24` + `10.0.60.0/24` | Multiple interfaces | Core network / firewall | Active |
-| 2 | Rocky Linux 64-bit | Rocky Linux | Splunk Enterprise Server / SIEM / Deployment Server | VMnet3 | `10.0.20.0/24` | `10.0.20.100` | SIEM / management | Active |
+| 2 | SPLUNK01 (Rocky Linux 64-bit) | Rocky Linux | Splunk Search Head / Deployment Server / License Manager | VMnet3 | `10.0.20.0/24` | `10.0.20.100` | SIEM / search / management | Active |
 | 3 | linux-srv01 | Ubuntu Server | Linux server, SSH, Apache, Syslog, Splunk UF | VMnet3 | `10.0.20.0/24` | `10.0.20.41` | Server / monitoring | Active |
 | 4 | DC01 | Windows Server | Active Directory / Domain Controller / DNS / Splunk Deployment Client | VMnet3 | `10.0.20.0/24` | `10.0.20.10` | Infrastructure / AD | Active |
 | 5 | WIN-CL01 | Windows | Domain / endpoint client | VMnet4 | `10.0.30.0/24` | `10.0.30.100` | Windows client zone | Active |
@@ -151,6 +159,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 | 23 | MISP01 | Ubuntu Server | MISP threat-intelligence platform / IOC management / sharing | VMnet3 | `10.0.20.0/24` | `10.0.20.123` | Threat intelligence / IOC management | Active |
 | 24 | THEHIVE01 | Ubuntu Server | TheHive incident response / case management / SOC investigation management | VMnet3 | `10.0.20.0/24` | `10.0.20.124` | Incident response / case management | Active |
 | 25 | CORTEX01 | Ubuntu Server | Cortex analysis / analyzer execution / security enrichment | VMnet3 | `10.0.20.0/24` | `10.0.20.125` | Security analysis / enrichment | Active |
+| 26 | IDX01 (Rocky Linux) | Rocky Linux | Splunk Indexer / search peer — active data indexing | VMnet3 | `10.0.20.0/24` | `10.0.20.101` | SIEM / indexing | Active |
 
 ### Network Segmentation Summary
 
@@ -158,6 +167,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 VMnet3 / 10.0.20.0/24
 └── Infrastructure / Servers / SIEM
     ├── Splunk Enterprise
+    ├── IDX01 (Splunk indexer / search peer)
     ├── DC01
     ├── linux-srv01
     ├── MAIL-SRV01
@@ -199,6 +209,7 @@ VMnet9 / 10.0.90.0/24 (isolated; no gateway or routed connection)
 VMnet9 is separate from pfSense and every routed lab zone. It has no default gateway, host virtual adapter, Internet route, Splunk path, or cross-zone connectivity. REMNUX01 supplies local fake DNS and simulated network services only to SANDBOX01.
 
 ## Telemetry & Logging Pipeline
+> As of the distributed migration, SPLUNK01 (`10.0.20.100`) is the search head, deployment server, and license manager, and IDX01 (`10.0.20.101`) is the indexer where all current telemetry is indexed. The `10.0.20.100:9997` targets in the pipeline diagram below predate the migration and represent the indexing tier, which is now IDX01.
 
 ```text
 Windows Security/System logs + Sysmon
@@ -286,6 +297,9 @@ Windows telemetry is stored in dedicated Splunk indexes. The Splunk Enterprise h
 | [DET-020](detections/splunk/DET-020-suspicious-powershell-dns-external-connection.md) | Suspicious PowerShell DNS External Connection | Sysmon Event IDs 1/3 + Zeek DNS | T1059.001 / T1071.004 | Validated |
 | [DET-021](detections/elastic/DET-021-suspicious-encoded-powershell-execution.md) | Suspicious Encoded PowerShell Execution — Elastic Defend | Elastic Endpoint process telemetry | T1059.001 | Validated / Lab-specific |
 | [DET-022](detections/splunk/DET-022-behavioral-active-directory-reconnaissance.md) | Behavioral Active Directory Reconnaissance | Sysmon Event ID 3 + Zeek connection JSON + DC01 Event 5145 | T1087.002 / T1069.002 | Validated |
+| [DET-025](detections/splunk/DET-025-kerberoasting.md) | Kerberoasting (RC4 service ticket, mass SPN requests, SPN enumeration) | Windows Security 4769 + Sysmon 1 / 4688 | T1558.003 | Validated |
+| [DET-026](detections/splunk/DET-026-virustotal-malicious-hash.md) | VirusTotal Malicious Hash Detected | VirusTotal enrichment (`index=virustotal`) | N/A / Threat Intel | Experimental |
+| [DET-027](detections/splunk/DET-027-known-malicious-hash-sysmon.md) | Known Malicious Hash Seen in Sysmon | Sysmon file hashes + VirusTotal verdict | N/A / Threat Intel | Experimental |
 
 See the platform-specific [Splunk Detection Catalog](detections/splunk/README.md) and [Elastic Detection Catalog](detections/elastic/README.md).
 
@@ -358,10 +372,11 @@ Security platform deployments: [Greenbone/OpenVAS vulnerability management](docs
 - ZEEK01 is operational with `ens33` management on VMnet3 and a no-IP `ens34` passive sensor on VMnet6. It sees outbound RED_NET traffic, but Internet return traffic is not consistently visible; promiscuous mode did not resolve the limitation. DET-018 therefore does not depend on `conn_state`, response bytes, or a complete TCP handshake.
 - Physical Home/IoT devices on `10.100.102.0/24` normally use the upstream Cellcom/Sagemcom router, not pfSense, as their gateway. Complete pfSense, Suricata, or Zeek visibility into their autonomous Internet traffic has not been demonstrated.
 - ELASTIC-SRV01 and WIN-EDR01 provide a validated Elastic Agent / Elastic Defend endpoint-telemetry and Elastic Security alerting workflow. The supplied evidence proves health, visibility, and alert generation, but not prevention or blocking; no Splunk-to-Elastic integration is implemented.
-- The inventory, ASCII architecture, and Diagram_12 document the current 25 active systems. Diagram_11 remains preserved as the historical 23-system snapshot.
+- The inventory, ASCII architecture, and Diagram_12 document the current 26 active systems. Diagram_11 remains preserved as the historical 23-system snapshot.
 - GREENBONE01, ZABBIX01, VELOCIRAPTOR01, and MISP01 are active. Product versions, authenticated scan configuration, Zabbix agent coverage, Velociraptor client coverage, MISP feeds, automation, and cross-platform integrations are not yet documented or claimed.
 - THEHIVE01 and CORTEX01 are separate active VMnet3 systems. TheHive, Cassandra, Elasticsearch, both web interfaces, Cortex analyzer-catalog access, `TestAnalyzer_1_0`, and the high-level TheHive-to-Cortex relationship have been validated. No additional analyzers, responders, automation, or integrations are claimed.
 - The pfSense WAN uses a private upstream address and a Wi-Fi bridge; the private address is not publicly routable, and the Wi-Fi uplink has shown stability issues.
+- DET-025 (Kerberoasting) is validated against real RC4 service-ticket activity. DET-026 and DET-027 are documented but remain Experimental until the VirusTotal enrichment index is confirmed to be populated.
 
 ## Roadmap
 
