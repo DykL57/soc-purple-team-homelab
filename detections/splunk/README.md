@@ -27,5 +27,8 @@ DET-021 is implemented with Elastic Security / Elastic Defend and is listed in t
 | DET-019 | Correlated Suspicious SMB Authentication Activity | Suricata EVE + Zeek `conn` JSON | T1021.002 | Validated | [DET-019](DET-019-correlated-suspicious-smb-authentication-activity.md) |
 | DET-020 | Suspicious PowerShell DNS External Connection | Sysmon Event IDs 1/3 + Zeek DNS JSON | T1059.001 / T1071.004 | Validated | [DET-020](DET-020-suspicious-powershell-dns-external-connection.md) |
 | DET-022 | Behavioral Active Directory Reconnaissance | Sysmon Event ID 3 + Zeek connection JSON + DC01 Event 5145 | T1087.002 / T1069.002 | Validated | [DET-022](DET-022-behavioral-active-directory-reconnaissance.md) |
+| DET-025 | Kerberoasting (RC4 service ticket, mass SPN requests, SPN enumeration) | Windows Security 4769 + Sysmon 1 / 4688 | T1558.003 | Validated | [DET-025](DET-025-kerberoasting.md) |
+| DET-026 | VirusTotal Malicious Hash Detected | VirusTotal enrichment (`index=virustotal`) | N/A / Threat Intel | Experimental | [DET-026](DET-026-virustotal-malicious-hash.md) |
+| DET-027 | Known Malicious Hash Seen in Sysmon | Sysmon file hashes + VirusTotal verdict | N/A / Threat Intel | Experimental | [DET-027](DET-027-known-malicious-hash-sysmon.md) |
 
 [Return to the project overview](../../README.md)
