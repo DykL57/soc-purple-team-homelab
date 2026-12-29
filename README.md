@@ -35,6 +35,10 @@ ATT&CK-mapped CloudTrail detections in Splunk, built purple-team style: simulate
 
 The lab is segmented into dedicated infrastructure, endpoint, offensive-security, deception, phishing-simulation, and isolated malware-analysis networks.
 
+![SOC Purple Team Lab — Network Zones](screenshots/Network-Architecture-Zones-dark.png)
+
+*Zone-level overview. See the detailed per-host diagram below.*
+
 ![Home SOC Purple Team Lab Architecture](screenshots/Network-Architecture-Diagram_12-dark.png)
 
 Alternative light presentation: [Network-Architecture-Diagram_12.png](screenshots/Network-Architecture-Diagram_12.png).
