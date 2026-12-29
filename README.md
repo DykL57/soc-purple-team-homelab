@@ -20,6 +20,12 @@ ATT&CK-mapped CloudTrail detections in Splunk, built purple-team style: simulate
 
 → **[aws-cloud-detection-lab](https://github.com/DykL57/aws-cloud-detection-lab)**: five detections (DET-028–DET-032), a simulated-attacker investigation, and honest tuning notes.
 
+## 🔀 New: Splunk Distributed Migration
+
+Migrated the lab's single Splunk instance to a distributed search-head / indexer architecture: a dedicated indexer (IDX01) as a search peer, SPLUNK01 as search head, deployment server, and license manager, with Splunk authentication moved to Active Directory over LDAPS.
+
+→ **[splunk-distributed-migration-lab](https://github.com/DykL57/splunk-distributed-migration-lab)**: the migration steps, configuration, and validation.
+
 ## Quick Navigation
 
 - [Architecture](#architecture)
@@ -53,7 +59,7 @@ Alternative light presentation: [Network-Architecture-Diagram_12.png](screenshot
 
 The environment contains **26 active systems**: pfSense and 25 hosts/VMs. pfSense segments the routed lab zones; Splunk Enterprise remains the central SIEM; Elastic Security provides an additional endpoint-detection and analysis platform; ZEEK01 provides partial passive network monitoring; and Greenbone/OpenVAS, Zabbix, Velociraptor, MISP, TheHive, and Cortex extend the lab into vulnerability management, infrastructure monitoring, DFIR, threat intelligence, incident-response case management, and security analysis/enrichment. pfSense's WAN receives a private RFC1918 address from the upstream router, which provides Internet-facing NAT.
 
-> Diagram_12 is the current graphical architecture for the 26 active systems. Diagram_11 is preserved as the historical 23-system snapshot, and Diagram_10 and earlier diagrams remain preserved as earlier historical versions. The [ASCII architecture](docs/lab-architecture-ascii.md) provides the corresponding text reference.
+> The zone-level diagram above reflects the current 26-system, distributed-Splunk architecture. Diagram_12 is the detailed per-host diagram and predates the IDX01 addition. Diagram_11 is preserved as the historical 23-system snapshot, and Diagram_10 and earlier diagrams remain preserved as earlier historical versions. The [ASCII architecture](docs/lab-architecture-ascii.md) provides the corresponding text reference.
 
 > VMnet9 is intentionally isolated with no gateway, no pfSense connectivity, no Internet access, and no Splunk connectivity.
 
@@ -65,6 +71,8 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 - Two domain-joined Windows endpoints with Sysmon and Splunk Universal Forwarder
 - pfSense routing, firewall policy, DHCP, and Suricata IDS/IPS across segmented zones
 - Splunk Enterprise pipelines for Windows telemetry, pfSense syslog, and Suricata EVE JSON
+- Splunk authentication integrated with Active Directory over LDAPS, with role mapping against DC01
+- Index-time data controls on IDX01: nullQueue filtering to drop noise, SEDCMD masking of sensitive fields, routing of PowerShell 4104 script-block events to a restricted index, and HEC tokens scoped to allowed indexes
 - A Linux-based internal mail stack using Postfix, Dovecot, Thunderbird, internal TLS, and Splunk mail telemetry
 - An internal GoPhish simulation integrated with MAIL-SRV01 and validated through GoPhish, Sysmon, pfSense, and Splunk
 - An Apache telemetry pipeline from WEB-APP01 to Splunk Enterprise for controlled web-attack detection engineering
@@ -73,7 +81,7 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 - Active Greenbone/OpenVAS vulnerability-management, Zabbix infrastructure-monitoring, Velociraptor DFIR, and MISP threat-intelligence platforms on the infrastructure network
 - Active TheHive incident-response/case-management and Cortex analysis/enrichment systems with validated TheHive-to-Cortex integration
 - An isolated malware-analysis network with local fake DNS and Internet-service simulation
-- 22 documented detections—DET-001 through DET-020 and DET-022 in Splunk, plus DET-021 in Elastic Security—with attack, traffic, or endpoint-based validation evidence
+- 25 documented detections—DET-001 through DET-020, DET-022, and DET-025 through DET-027 in Splunk, plus DET-021 in Elastic Security—with attack, traffic, or endpoint-based validation evidence
 - CIM-based `tstats` searches for authentication use cases and documented raw-search fallbacks where field mappings are incomplete
 
 ## Key Project Highlights
@@ -321,7 +329,7 @@ See the platform-specific [Splunk Detection Catalog](detections/splunk/README.md
 ├── README.md
 ├── detections/
 │   ├── elastic/                 # Elastic catalog and DET-021
-│   └── splunk/                  # Splunk catalog, DET-001 through DET-020 and DET-022
+│   └── splunk/                  # Splunk catalog, DET-001 through DET-022 and DET-025 through DET-027
 ├── docs/
 │   ├── cortex-deployment-and-analyzer-validation.md
 │   ├── cowrie-honeypot-deployment.md
@@ -364,7 +372,7 @@ Security platform deployments: [Greenbone/OpenVAS vulnerability management](docs
 
 ## Current Status / Known Limitations
 
-- 22 detections are documented—DET-001 through DET-020 and DET-022 in Splunk, plus DET-021 in Elastic Security; none are claimed to be production-ready.
+- 25 detections are documented—DET-001 through DET-020, DET-022, and DET-025 through DET-027 in Splunk, plus DET-021 in Elastic Security; none are claimed to be production-ready.
 - DET-004 remains Experimental because geo-IP is a weak signal and both validation hits were confirmed as false positives.
 - DET-003 remains a raw search because Windows Event 7045 lacks the required CIM Change field extractions in the current configuration.
 - DET-006 remains a raw search because the CIM `Authentication.src` override is unresolved.
