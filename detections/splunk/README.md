@@ -30,5 +30,6 @@ DET-021 is implemented with Elastic Security / Elastic Defend and is listed in t
 | DET-025 | Kerberoasting (RC4 service ticket, mass SPN requests, SPN enumeration) | Windows Security 4769 + Sysmon 1 / 4688 | T1558.003 | Validated | [DET-025](DET-025-kerberoasting.md) |
 | DET-026 | VirusTotal Malicious Hash Detected | VirusTotal enrichment (`index=virustotal`) | N/A / Threat Intel | Experimental | [DET-026](DET-026-virustotal-malicious-hash.md) |
 | DET-027 | Known Malicious Hash Seen in Sysmon | Sysmon file hashes + VirusTotal verdict | N/A / Threat Intel | Experimental | [DET-027](DET-027-known-malicious-hash-sysmon.md) |
+| DET-033 | Password Spraying | Windows Security 4625 (win_dc + windows) | T1110.003 | Validated | [DET-033](DET-033-password-spraying.md) |
 
 [Return to the project overview](../../README.md)
