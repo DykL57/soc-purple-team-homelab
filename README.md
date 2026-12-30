@@ -18,7 +18,7 @@ I connected local and cloud LLMs to this lab's Splunk through the Splunk MCP Ser
 
 ATT&CK-mapped CloudTrail detections in Splunk, built purple-team style: simulate, detect, tune against a real baseline, document the limitations.
 
-→ **[aws-cloud-detection-lab](https://github.com/DykL57/aws-cloud-detection-lab)**: five detections (DET-028–DET-032), a simulated-attacker investigation, and honest tuning notes.
+→ **[aws-cloud-detection-lab](https://github.com/DykL57/aws-cloud-detection-lab)**: six detections (DET-028–DET-032 and a behavioral DET-034), a simulated-attacker investigation, and honest tuning notes.
 
 ## 🔀 New: Splunk Distributed Migration
 
