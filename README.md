@@ -312,6 +312,7 @@ Windows telemetry is stored in dedicated Splunk indexes. The Splunk Enterprise h
 | [DET-025](detections/splunk/DET-025-kerberoasting.md) | Kerberoasting (RC4 service ticket, mass SPN requests, SPN enumeration) | Windows Security 4769 + Sysmon 1 / 4688 | T1558.003 | Validated |
 | [DET-026](detections/splunk/DET-026-virustotal-malicious-hash.md) | VirusTotal Malicious Hash Detected | VirusTotal enrichment (`index=virustotal`) | N/A / Threat Intel | Experimental |
 | [DET-027](detections/splunk/DET-027-known-malicious-hash-sysmon.md) | Known Malicious Hash Seen in Sysmon | Sysmon file hashes + VirusTotal verdict | N/A / Threat Intel | Experimental |
+| [DET-033](detections/splunk/DET-033-password-spraying.md) | Password Spraying | Windows Security 4625 | T1110.003 | Validated |
 
 See the platform-specific [Splunk Detection Catalog](detections/splunk/README.md) and [Elastic Detection Catalog](detections/elastic/README.md).
 
