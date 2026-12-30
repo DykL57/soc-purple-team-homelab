@@ -81,12 +81,12 @@ For a text-based and version-control-friendly representation, see [`docs/lab-arc
 - Active Greenbone/OpenVAS vulnerability-management, Zabbix infrastructure-monitoring, Velociraptor DFIR, and MISP threat-intelligence platforms on the infrastructure network
 - Active TheHive incident-response/case-management and Cortex analysis/enrichment systems with validated TheHive-to-Cortex integration
 - An isolated malware-analysis network with local fake DNS and Internet-service simulation
-- 25 documented detections—DET-001 through DET-020, DET-022, and DET-025 through DET-027 in Splunk, plus DET-021 in Elastic Security—with attack, traffic, or endpoint-based validation evidence
+- 26 documented detections—DET-001 through DET-020, DET-022, DET-025 through DET-027, and DET-033 in Splunk, plus DET-021 in Elastic Security
 - CIM-based `tstats` searches for authentication use cases and documented raw-search fallbacks where field mappings are incomplete
 
 ## Key Project Highlights
 
-- Documented 25 detections spanning authentication, lateral movement, reconnaissance, network activity, PowerShell execution, user discovery, command-and-control communication, sensitive SMB-share writes, PowerShell download activity, phishing-simulation infrastructure, tracked GoPhish link interaction, XSS-like HTTP requests, path traversal / LFI-like requests, DNS-query periodicity, Zeek-based beaconing analysis, cross-sensor correlation, behavioral Active Directory reconnaissance, Elastic Defend suspicious encoded PowerShell coverage, Kerberoasting (RC4 service tickets and SPN enumeration), and threat-intelligence hash matching via VirusTotal.
+- Documented 26 detections spanning authentication, lateral movement, reconnaissance, network activity, PowerShell execution, user discovery, command-and-control communication, sensitive SMB-share writes, PowerShell download activity, phishing-simulation infrastructure, tracked GoPhish link interaction, XSS-like HTTP requests, path traversal / LFI-like requests, DNS-query periodicity, Zeek-based beaconing analysis, cross-sensor correlation, behavioral Active Directory reconnaissance, Elastic Defend suspicious encoded PowerShell coverage, Kerberoasting (RC4 service tickets and SPN enumeration), and threat-intelligence hash matching via VirusTotal.
 - Identified 759 distinct destination ports touched in one minute during controlled vertical-scan validation.
 - Captured 2,651 failed SMB logons against a local Administrator account and documented the Windows RID 500 lockout limitation.
 - Investigated stale GeoLite2 results, confirmed the observed hits as false positives, and added VirusTotal enrichment to the existing search workflow.
@@ -285,6 +285,8 @@ Windows telemetry is stored in dedicated Splunk indexes. The Splunk Enterprise h
 
 ## Detection Engineering
 
+> Detection IDs are allocated sequentially across the lab as detections are built, not grouped by platform. DET-028–DET-032 and DET-034 are AWS CloudTrail detections and live in the [aws-cloud-detection-lab](https://github.com/DykL57/aws-cloud-detection-lab) repo.
+
 | ID | Detection | Primary data source | MITRE ATT&CK | Status |
 |---|---|---|---|---|
 | [DET-001](detections/splunk/DET-001-brute-force-authentication.md) | Brute-force authentication | Windows Security 4625 / CIM Authentication | T1110 | Validated |
@@ -373,8 +375,7 @@ Security platform deployments: [Greenbone/OpenVAS vulnerability management](docs
 
 ## Current Status / Known Limitations
 
-- 25 detections are documented—DET-001 through DET-020, DET-022, and DET-025 through DET-027 in Splunk, plus DET-021 in Elastic Security; none are claimed to be production-ready.
-- DET-004 remains Experimental because geo-IP is a weak signal and both validation hits were confirmed as false positives.
+- 26 documented detections—DET-001 through DET-020, DET-022, DET-025 through DET-027, and DET-033 in Splunk, plus DET-021 in Elastic Security- DET-004 remains Experimental because geo-IP is a weak signal and both validation hits were confirmed as false positives.
 - DET-003 remains a raw search because Windows Event 7045 lacks the required CIM Change field extractions in the current configuration.
 - DET-006 remains a raw search because the CIM `Authentication.src` override is unresolved.
 - Cowrie is operational on LINUX-HONEYPOT01; SSH deception, JSON logging, Universal Forwarder transport, newline-delimited event parsing, and JSON field extraction have been validated in Splunk.
